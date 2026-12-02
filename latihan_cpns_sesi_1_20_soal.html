@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan CPNS — Sesi 1</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#fff; --text:#172033; --muted:#667085;
+    --primary:#2563eb; --primary-dark:#1d4ed8; --border:#dbe2ea;
+    --success:#15803d; --danger:#b91c1c;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+  }
+  .container{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+  .hero{
+    background:linear-gradient(135deg,#1e3a8a,#2563eb);
+    color:white;border-radius:18px;padding:28px 26px;margin-bottom:22px;
+    box-shadow:0 12px 30px rgba(37,99,235,.18);
+  }
+  .hero h1{margin:0 0 6px;font-size:clamp(25px,5vw,36px)}
+  .hero p{margin:5px 0;opacity:.94}
+  .badge{
+    display:inline-block;background:rgba(255,255,255,.15);padding:5px 10px;
+    border-radius:999px;font-size:13px;margin-bottom:12px
+  }
+  .info{
+    background:#fff;border:1px solid var(--border);border-radius:14px;padding:15px 17px;
+    margin-bottom:20px;color:var(--muted)
+  }
+  .question{
+    background:var(--card);border:1px solid var(--border);border-radius:15px;
+    padding:20px;margin:16px 0;box-shadow:0 3px 10px rgba(15,23,42,.04)
+  }
+  .question h3{font-size:16px;margin:0 0 15px}
+  .number{color:var(--primary);font-weight:800}
+  label{
+    display:block;border:1px solid var(--border);border-radius:10px;padding:11px 13px;
+    margin:9px 0;cursor:pointer;transition:.15s;background:#fff
+  }
+  label:hover{border-color:#93c5fd;background:#f8fbff}
+  input[type="radio"]{margin-right:9px;accent-color:var(--primary)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  button{
+    border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;font-size:15px
+  }
+  .primary{background:var(--primary);color:white}
+  .primary:hover{background:var(--primary-dark)}
+  .secondary{background:#e9eef5;color:#172033}
+  .result{
+    display:none;background:white;border:2px solid #bfdbfe;border-radius:16px;
+    padding:22px;margin-top:24px
+  }
+  .score{font-size:34px;font-weight:800;color:var(--primary)}
+  .review{margin-top:20px}
+  .review-item{padding:13px;border-radius:10px;background:#f8fafc;margin:10px 0;border-left:4px solid var(--border)}
+  .correct{border-left-color:var(--success)}
+  .wrong{border-left-color:var(--danger)}
+  .small{font-size:13px;color:var(--muted)}
+  .footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="container">
+  <section class="hero">
+    <span class="badge">CPNS • Sesi 1 • 20 Soal</span>
+    <h1>Latihan Soal CPNS</h1>
+    <p>Format pilihan ganda — TWK, TIU, dan TKP.</p>
+  </section>
+
+  <div class="info">
+    <strong>Petunjuk:</strong> Pilih satu jawaban untuk setiap soal, lalu klik
+    <strong>“Kumpulkan Jawaban”</strong>. Nilai dan pembahasan singkat akan muncul otomatis.
+    <br><span class="small">Catatan: ini adalah soal latihan buatan, bukan soal resmi BKN.</span>
+  </div>
+
+  <form id="quiz"></form>
+
+  <div class="actions">
+    <button type="button" class="primary" onclick="submitQuiz()">Kumpulkan Jawaban</button>
+    <button type="button" class="secondary" onclick="resetQuiz()">Reset</button>
+  </div>
+
+  <section id="result" class="result"></section>
+
+  <div class="footer">Latihan CPNS — Sesi 1 • Bisa dibuka langsung di browser tanpa internet.</div>
+</div>
+
+<script>
+const questions = [
+  {
+    cat:"TWK",
+    q:"Pancasila sebagai dasar negara Indonesia secara resmi disahkan pada tanggal …",
+    opts:["17 Agustus 1945","18 Agustus 1945","1 Juni 1945","22 Juni 1945","20 Mei 1945"],
+    ans:1,
+    exp:"Pancasila disahkan sebagai dasar negara dalam sidang PPKI pada 18 Agustus 1945."
+  },
+  {
+    cat:"TWK",
+    q:"Semboyan “Bhinneka Tunggal Ika” memiliki makna …",
+    opts:["Bersatu kita teguh","Berbeda-beda tetapi tetap satu","Keadilan bagi seluruh rakyat","Musyawarah untuk mufakat","Persatuan dalam keberagaman tanpa aturan"],
+    ans:1,
+    exp:"Bhinneka Tunggal Ika berarti berbeda-beda tetapi tetap satu."
+  },
+  {
+    cat:"TWK",
+    q:"Lembaga negara yang berwenang mengubah dan menetapkan Undang-Undang Dasar adalah …",
+    opts:["DPR","Presiden","MPR","DPD","Mahkamah Konstitusi"],
+    ans:2,
+    exp:"Pasal 3 UUD 1945 menyatakan MPR berwenang mengubah dan menetapkan UUD."
+  },
+  {
+    cat:"TWK",
+    q:"Sikap yang paling mencerminkan sila ke-3 Pancasila dalam lingkungan kerja adalah …",
+    opts:["Mengutamakan kepentingan kelompok sendiri","Menghargai perbedaan dan menjaga persatuan tim","Memaksakan pendapat kepada rekan","Menghindari semua bentuk diskusi","Membiarkan konflik agar selesai sendiri"],
+    ans:1,
+    exp:"Persatuan Indonesia tercermin dalam sikap menjaga kekompakan dan menghargai perbedaan."
+  },
+  {
+    cat:"TWK",
+    q:"Proklamasi Kemerdekaan Indonesia dibacakan oleh …",
+    opts:["Soekarno didampingi Mohammad Hatta","Mohammad Hatta didampingi Soekarno","Sutan Sjahrir didampingi Soekarno","Ahmad Soebardjo didampingi Hatta","Soekarno didampingi Sutan Sjahrir"],
+    ans:0,
+    exp:"Proklamasi dibacakan Soekarno dengan didampingi Mohammad Hatta pada 17 Agustus 1945."
+  },
+  {
+    cat:"TWK",
+    q:"Dalam kehidupan bernegara, persamaan kedudukan warga negara di depan hukum merupakan penerapan prinsip …",
+    opts:["Supremasi hukum","Otonomi daerah","Sentralisasi","Monarki","Diskresi"],
+    ans:0,
+    exp:"Supremasi hukum menempatkan hukum sebagai dasar penyelenggaraan negara dan berlaku bagi semua."
+  },
+  {
+    cat:"TIU",
+    q:"Jika 3x + 7 = 25, maka nilai x adalah …",
+    opts:["4","5","6","7","8"],
+    ans:0,
+    exp:"3x = 18, sehingga x = 6. Jadi pilihan yang benar adalah C."
+  },
+  {
+    cat:"TIU",
+    q:"Deret berikut: 4, 7, 13, 25, 49, … Angka berikutnya adalah …",
+    opts:["73","81","97","99","101"],
+    ans:2,
+    exp:"Pola: ×2−1, ×2−1, ×2−1, ×2−1. Jadi 49×2−1 = 97."
+  },
+  {
+    cat:"TIU",
+    q:"Semua pegawai disiplin datang tepat waktu. Rani adalah pegawai yang disiplin. Kesimpulan yang tepat adalah …",
+    opts:["Rani selalu pulang paling awal","Rani datang tepat waktu","Semua orang yang datang tepat waktu adalah pegawai","Rani bukan pegawai","Tidak dapat disimpulkan apa pun"],
+    ans:1,
+    exp:"Jika semua pegawai disiplin datang tepat waktu dan Rani termasuk pegawai disiplin, Rani datang tepat waktu."
+  },
+  {
+    cat:"TIU",
+    q:"Antonim dari kata “konkret” adalah …",
+    opts:["Nyata","Jelas","Abstrak","Terukur","Pasti"],
+    ans:2,
+    exp:"Konkret berarti nyata atau dapat diamati; lawannya adalah abstrak."
+  },
+  {
+    cat:"TIU",
+    q:"Sebuah pekerjaan selesai dalam 12 hari oleh 6 orang dengan kemampuan sama. Jika dikerjakan 8 orang, pekerjaan tersebut diperkirakan selesai dalam …",
+    opts:["6 hari","7 hari","8 hari","9 hari","10 hari"],
+    ans:2,
+    exp:"Total beban = 6×12 = 72 orang-hari. Dengan 8 orang: 72÷8 = 9 hari. Jadi pilihan D."
+  },
+  {
+    cat:"TIU",
+    q:"Jika A > B, B > C, dan C > D, maka pernyataan yang pasti benar adalah …",
+    opts:["D > A","A > D","B < D","C > A","A = D"],
+    ans:1,
+    exp:"Karena A > B > C > D, maka A pasti lebih besar daripada D."
+  },
+  {
+    cat:"TIU",
+    q:"Sinonim yang paling tepat untuk kata “integritas” adalah …",
+    opts:["Kecerdasan","Kejujuran dan konsistensi moral","Kecepatan bekerja","Kemampuan berbicara","Kepemimpinan"],
+    ans:1,
+    exp:"Integritas berkaitan dengan kejujuran, keteguhan prinsip, dan konsistensi antara nilai dan tindakan."
+  },
+  {
+    cat:"TIU",
+    q:"Rata-rata nilai 5 peserta adalah 78. Jika empat nilai pertama adalah 72, 80, 75, dan 83, nilai peserta kelima adalah …",
+    opts:["76","78","80","82","84"],
+    ans:2,
+    exp:"Total nilai = 5×78 = 390. Empat nilai = 310. Nilai kelima = 390−310 = 80."
+  },
+  {
+    cat:"TKP",
+    q:"Anda menemukan rekan kerja melakukan kesalahan administrasi yang berpotensi merugikan pelayanan publik. Tindakan terbaik adalah …",
+    opts:["Membiarkannya karena bukan tugas Anda","Langsung menyebarkan kesalahan tersebut ke grup kantor","Menegur secara pribadi dan membantu memperbaiki sesuai prosedur","Menunggu sampai atasan mengetahui sendiri","Menutupi kesalahan agar rekan tidak mendapat masalah"],
+    ans:2,
+    exp:"Pilihan terbaik adalah menjaga profesionalitas, membantu penyelesaian, dan tetap mengikuti prosedur."
+  },
+  {
+    cat:"TKP",
+    q:"Atasan memberi tugas mendadak dengan tenggat waktu yang cukup singkat, sementara pekerjaan Anda masih banyak. Anda sebaiknya …",
+    opts:["Menolak tugas tersebut","Mengerjakan semuanya sekaligus tanpa prioritas","Menentukan prioritas, mengomunikasikan kondisi pekerjaan, lalu menyusun target penyelesaian","Mengabaikan pekerjaan lama","Meminta rekan mengerjakan tanpa koordinasi"],
+    ans:2,
+    exp:"Manajemen prioritas dan komunikasi dengan atasan adalah pendekatan paling profesional."
+  },
+  {
+    cat:"TKP",
+    q:"Dalam rapat, pendapat Anda berbeda dengan mayoritas anggota tim. Sikap yang paling tepat adalah …",
+    opts:["Memaksakan pendapat sampai diterima","Diam dan tidak mau terlibat lagi","Menyampaikan alasan secara objektif dan menghargai keputusan bersama","Menyalahkan anggota lain","Meninggalkan rapat"],
+    ans:2,
+    exp:"Perbedaan pendapat dapat disampaikan secara objektif sambil tetap menghormati proses pengambilan keputusan."
+  },
+  {
+    cat:"TKP",
+    q:"Anda mendapat kritik dari masyarakat terkait pelayanan yang Anda berikan. Respons terbaik adalah …",
+    opts:["Membalas kritik dengan emosi","Mengabaikannya","Mendengarkan, meminta detail masalah, lalu menindaklanjuti sesuai kewenangan","Menyalahkan sistem","Menghapus keluhan jika memungkinkan"],
+    ans:2,
+    exp:"Pelayanan publik membutuhkan sikap responsif, profesional, dan berorientasi pada penyelesaian masalah."
+  },
+  {
+    cat:"TKP",
+    q:"Anda ditugaskan menggunakan aplikasi baru yang belum pernah dipakai. Agar pekerjaan tetap berjalan baik, Anda …",
+    opts:["Menolak karena belum bisa","Menunggu sampai ada yang mengajari tanpa berusaha","Mempelajari panduan, mencoba fitur dasar, dan meminta bantuan bila ada kendala","Meminta tugas dialihkan","Menggunakan cara lama meskipun tidak sesuai prosedur"],
+    ans:2,
+    exp:"Adaptif dan mau belajar merupakan respons terbaik terhadap perubahan teknologi atau prosedur kerja."
+  },
+  {
+    cat:"TKP",
+    q:"Seorang teman meminta Anda menitipkan absen karena ia terlambat datang. Apa yang Anda lakukan?",
+    opts:["Membantu karena teman","Membantu sekali saja","Menolak dengan sopan karena absensi harus sesuai kondisi sebenarnya","Meminta imbalan","Mengisi absen lalu menghapusnya nanti"],
+    ans:2,
+    exp:"Kejujuran dan kepatuhan pada aturan lebih penting daripada membantu tindakan yang tidak sesuai prosedur."
+  }
+];
+
+const letters = ["A","B","C","D","E"];
+const quiz = document.getElementById("quiz");
+
+questions.forEach((item, i) => {
+  const section = document.createElement("section");
+  section.className = "question";
+  section.innerHTML = `
+    <h3><span class="number">${i+1}.</span> <span class="small">${item.cat}</span><br>${item.q}</h3>
+    ${item.opts.map((opt,j)=>`
+      <label>
+        <input type="radio" name="q${i}" value="${j}">
+        <strong>${letters[j]}.</strong> ${opt}
+      </label>
+    `).join("")}
+  `;
+  quiz.appendChild(section);
+});
+
+function submitQuiz(){
+  let score=0, answered=0;
+  const details=[];
+
+  questions.forEach((item,i)=>{
+    const selected=document.querySelector(`input[name="q${i}"]:checked`);
+    if(selected) answered++;
+    const val=selected ? Number(selected.value) : -1;
+    const correct=val===item.ans;
+    if(correct) score++;
+    details.push({i,item,val,correct});
+  });
+
+  const percent=Math.round((score/questions.length)*100);
+  const result=document.getElementById("result");
+  result.style.display="block";
+  result.innerHTML=`
+    <div class="score">${score} / ${questions.length}</div>
+    <p><strong>Nilai: ${percent}</strong> • Terjawab: ${answered}/${questions.length}</p>
+    <p>${percent >= 80 ? "🔥 Mantap! Pertahankan dan lanjut ke sesi berikutnya." :
+       percent >= 60 ? "💪 Lumayan! Review soal yang masih salah lalu coba lagi." :
+       "📚 Jangan menyerah. Pelajari pembahasan dan ulangi sesi ini."}</p>
+    <div class="review">
+      <h3>Pembahasan</h3>
+      ${details.map(d=>`
+        <div class="review-item ${d.correct ? "correct":"wrong"}">
+          <strong>${d.i+1}. ${d.correct ? "Benar" : "Salah"}</strong><br>
+          Jawaban benar: <strong>${letters[d.item.ans]}. ${d.item.opts[d.item.ans]}</strong><br>
+          <span class="small">${d.item.exp}</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  result.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function resetQuiz(){
+  document.getElementById("quiz").reset();
+  const result=document.getElementById("result");
+  result.style.display="none";
+  result.innerHTML="";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
